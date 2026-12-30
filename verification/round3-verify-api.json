@@ -1,0 +1,89 @@
+{
+  "core": {
+    "pages_expected": 6620,
+    "pages_verified": 6620,
+    "members_expected": 67522,
+    "members_verified": 67522,
+    "signatures_verified": 67522,
+    "base_refs_checked": 1458,
+    "docs_checked": 21402,
+    "docs_matches": 21402,
+    "api_links_checked": 127855,
+    "api_anchors_checked": 10307,
+    "broken_links": 0,
+    "issues_count": 0,
+    "issues_sample": [],
+    "seconds": 129.553
+  },
+  "negative_controls": [
+    {
+      "control": "missing_api_symbol",
+      "clean_before": true,
+      "detected": true,
+      "issue_types": [
+        "missing_member"
+      ],
+      "issues_count": 1,
+      "sample": [
+        {
+          "type": "missing_member",
+          "compound": "class_ar_notice_1_1_resolver_notice",
+          "member": "class_ar_notice_1_1_resolver_notice_1a92a880ed1eca6033b208131caafc042c",
+          "name": "~ResolverNotice"
+        }
+      ]
+    },
+    {
+      "control": "incorrect_signature",
+      "clean_before": true,
+      "detected": true,
+      "issue_types": [
+        "signature_mismatch"
+      ],
+      "issues_count": 1,
+      "sample": [
+        {
+          "type": "signature_mismatch",
+          "compound": "class_ar_notice_1_1_resolver_notice",
+          "member": "class_ar_notice_1_1_resolver_notice_1a92a880ed1eca6033b208131caafc042c",
+          "name": "~ResolverNotice",
+          "expected": "virtual AR_API ~ResolverNotice ()",
+          "got": "TAMPERED virtual AR_API ~ResolverNotice ()"
+        }
+      ]
+    },
+    {
+      "control": "missing_api_page",
+      "clean_before": true,
+      "detected": true,
+      "issue_types": [
+        "missing_page"
+      ],
+      "issues_count": 1,
+      "sample": [
+        {
+          "type": "missing_page",
+          "compound": "class_ar_notice_1_1_resolver_notice",
+          "expected": "api/class_ar_notice_1_1_resolver_notice.html"
+        }
+      ]
+    },
+    {
+      "control": "broken_anchor",
+      "clean_before": true,
+      "detected": true,
+      "issue_types": [
+        "broken_api_anchor"
+      ],
+      "issues_count": 1,
+      "sample": [
+        {
+          "type": "broken_api_anchor",
+          "page": "class_ar_notice_1_1_resolver_notice.html",
+          "href": "index.html#definitely-missing-anchor"
+        }
+      ]
+    }
+  ],
+  "clean_after_negative_controls": true
+}

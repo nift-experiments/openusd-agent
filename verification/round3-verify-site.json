@@ -1,0 +1,26 @@
+{
+  "project": "openusd",
+  "variant": "agent",
+  "stats": {
+    "expected_routes": 154,
+    "produced_routes": 154,
+    "missing_routes": 0,
+    "extra_routes": 0,
+    "pages_content_compared": 154,
+    "content_mismatches": 0,
+    "link_audit": {
+      "links_checked": 1634,
+      "anchors_checked": 1,
+      "missing_targets": 0,
+      "issues_count": 0,
+      "issues_sample": []
+    },
+    "search_docs": 6782,
+    "search_index_bytes": 3440503,
+    "issues_count": 0,
+    "issues_sample": [],
+    "seconds": 2.894
+  },
+  "issues_count": 0,
+  "issues": []
+}

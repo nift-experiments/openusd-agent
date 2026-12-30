@@ -1,0 +1,37 @@
+$[mp := "generated/routes/" + page.name + ".json"]$[d := inject(mp)]<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$[html_escape(d.document_title)]</title>
+<meta name="description" content="$[attr_escape(d.description)]">
+<meta name="generator" content="Nift">
+<link rel="canonical" href="$[attr_escape(d.canonical)]">
+<link rel="stylesheet" href="/assets/site.css">
+<script>(()=>{try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}})()</script>
+</head>
+<body data-root="/">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button class="icon-btn nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="/index.html"><strong>Universal Scene Description</strong><span>OpenUSD 27.02</span></a>
+  <nav class="top-links" aria-label="Site"><a href="/api/annotated.html">C++ API</a><a href="/api/files.html">Files</a><a href="https://github.com/PixarAnimationStudios/OpenUSD" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
+  <div class="top-actions"><button class="icon-btn search-open" type="button" aria-haspopup="dialog" aria-controls="search-dialog">Search <kbd>/</kbd></button><button class="icon-btn theme-toggle" type="button" aria-label="Toggle colour theme">◐</button></div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <nav id="site-nav" data-nav-url="/data/nav.json" aria-label="Table of contents"><noscript><p><a href="/index.html">OpenUSD documentation</a></p></noscript></nav>
+  </aside>
+  <main id="main" class="main">
+    <article class="prose rst-content">
+$[d.body]
+    </article>
+    <footer class="doc-footer"><p>Universal Scene Description 27.02 · © Pixar Animation Studios · <a href="https://openusd.org/license">Terms of Use</a> · experimental Nift migration · source: <a href="https://github.com/PixarAnimationStudios/OpenUSD">PixarAnimationStudios/OpenUSD</a></p></footer>
+  </main>
+</div>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-panel"><div class="search-head"><h2 id="search-title">Search OpenUSD</h2><button class="icon-btn search-close" type="button" aria-label="Close search">×</button></div><input id="search-input" class="search-input" type="search" placeholder="Type to search..." autocomplete="off" aria-label="Search documentation"><div id="search-results" class="search-results" role="listbox"></div><p id="search-status" class="search-status" aria-live="polite"></p></div></dialog>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="/assets/site.js" defer></script>
+<div hidden aria-hidden="true">@content</div>
+</body>
+</html>
