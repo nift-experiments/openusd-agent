@@ -1,0 +1,10 @@
+{
+  "project": "Pixar OpenUSD",
+  "variant": "agent",
+  "upstream_repo": "https://github.com/PixarAnimationStudios/OpenUSD",
+  "upstream_commit": "c90657089762f2031ee24a0f253b545c18c53840",
+  "documentation_version": "27.02",
+  "kind": "Sphinx user guides + Doxygen C++ API reference",
+  "licences": "TOST-1.0 upstream; experiment tooling Apache-2.0",
+  "experiment": "Operation Imagineering (unofficial Nift Labs experiment)"
+}
