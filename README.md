@@ -1,0 +1,90 @@
+# Pixar OpenUSD — agent-optimised Nift migration (Round 2)
+
+**Operation Imagineering · unofficial Nift Labs experiment · Nift v4.24.0**  
+Not affiliated with, authorised by, sponsored by or endorsed by Pixar OpenUSD or any related company or foundation.
+
+## Pinned inputs and licences
+
+- Upstream: https://github.com/PixarAnimationStudios/OpenUSD @ `c90657089762f2031ee24a0f253b545c18c53840` (27.02)
+- Stack: Sphinx user guides + Doxygen C++ API reference
+- Licences: TOST-1.0 upstream; experiment tooling Apache-2.0
+- See `ATTRIBUTION.md`, `upstream-provenance.json`, `LICENSE` and (for Disney) `CONTENT-NOT-PUBLISHED.md`.
+
+## Architecture (agent-optimised)
+
+The same direct source-native guide conversion and incremental Doxygen XML pipeline published through compact Nift guide/API templates, a dependency-free vanilla search/theme controller and a smaller output tree.
+
+Pipeline: **Direct RST/MyST guide conversion (no Sphinx) + Doxygen XML-only C++ extraction (HAVE_DOT=NO) -> incremental XML→JSON -> Nift incremental publication**
+
+Nift v4.24.0 remains the publication/dependency layer; no Nift core modifications were made. Round 1 commits and historical benchmark/verification results remain in git history and the campaign report.
+
+## Round 2 changes
+
+- Sphinx guide generation (~52.7 s) replaced by source-native conversion (~5.5 s full guide corpus, single-doc edits sub-second); all 154 guide routes preserve title, heading, code and math text.
+- Doxygen extractor now caches per-XML parsed maps and per-compound JSON: incremental no-change extraction is ~0.5 s (from ~25 s); only modified XML compounds are parsed and regenerated.
+- Incremental guide edit updates one page and search entry in under 1 s; guide add/delete removes obsolete outputs and search entries; template change refreshes all 154 guides in ~0.5 s; full prepared-input publication remains ~8 s.
+
+## Verified results
+
+- Site verification: **0 issues**; route parity 154 / 154; content mismatches 0; links/anchors issues 0.
+- API verification: **0 issues**; 6620/6620 compounds, 67522 members, 67522 signatures, 21402/21402 doc probes, 127855 links; negative controls 4/4.
+- Round 2 incremental correctness: byte-identical A→B→A restoration, add/delete cleanup, missing-output repair, template round-trip, search/nav consistency and clean-build equivalence verified; stale cache/API/search/nav negative controls detected (see `verification/round2-tests.json` and campaign evidence).
+
+Structured reports: `verification/verify-site.json`, `verification/verify-api.json`, `verification/negative-site.json`, `verification/round2-tests.json`; benchmarks: `benchmarks/results.json`.
+
+## Round 2 measured performance (prepared-input workload definitions in campaign report)
+
+- prepared input full seconds: **8.045 s (n=2; range 7.097–8.994)**
+- settled no change seconds: **0.429 s (n=5; range 0.427–0.440)**
+- ordinary doc edit seconds: **0.839 s (n=3; range 0.826–0.840)**
+- api extract incremental seconds: **0.522 s (n=2; range 0.520–0.524)**
+- api doc edit seconds: **1.503 s (n=2; range 1.494–1.512)**
+- template edit seconds: **0.496 s (n=3; range 0.490–0.500)**
+- add document seconds: **0.425 s (n=3; range 0.419–0.430)**
+- delete document seconds: **0.434 s (n=3; range 0.426–0.438)**
+
+Full sample arrays and rebuilt-page counts are in `benchmarks/results.json`; all numbers are direct wall-clock measurements on the single benchmark host unless explicitly qualified. No-change invocations use Nift's incremental `nift build` (not `--all`) and rebuild exactly zero pages.
+
+## Reproduce
+
+```sh
+# Acquire pinned upstream sources/toolchain as described in investigation/BASELINE.md
+# Round 2 preparation/publish entry points:
+#   Newton:   scripts/prepare2.py / scripts/publish.py
+#   OpenUSD:  scripts/prepare2.py / scripts/publish.py (guide sources + normalized Doxygen API JSON)
+#   Disney:   agent scripts/prepare.py + scripts/publish.py; faithful scripts/publish.mjs (npm install first)
+#   Smithy4s: scripts/prepare2.py / scripts/publish.py (source/raw + validated source/mdoc cache)
+#   MaterialX:scripts/prepare2.py / scripts/publish.py (website source + docs Markdown + normalized Doxygen JSON)
+# Verify against freshly frozen upstream baselines; raw benchmark and correctness evidence is in benchmarks/ and verification/.
+```
+
+Generated contexts/outputs, dependencies and large upstream checkouts are intentionally omitted from this repository. Disney upstream content, policy text, hero image, React source and catalogue data are excluded from public repositories pending permission.
+
+## Known limitations and divergences
+
+- Round 2 targets are engineering objectives, not hard certification requirements; measured values above are reported honestly including any misses (see report for target comparison).
+- Expensive upstream generators remain required for the work they uniquely own: Doxygen for C++ parsing, sbt/mdoc for executable Scala examples when their source changes, Python/Warp introspection provenance for Newton's API model, and notebook execution when code/dependencies change. Sphinx/Eleventy/Next.js runtime publication was removed.
+- Newton notebooks: a cache-empty publication must execute notebooks (measured execution ~268 s on CPU-only host); valid retained outputs or code-unchanged prose edits do not execute notebooks. The retained Python/Warp API model is an authoritative validated extraction rather than a fresh Sphinx autodoc run.
+- Smithy4s compiled example edits require selective mdoc refresh (external sbt/mdoc stage); stale compiled examples are rejected until refreshed.
+- OpenUSD full Doxygen baseline timing predates the final +131 markdown documentation pages (+2%); full-pipeline figure is qualified. Doxygen graph/source auxiliary pages are replaced by structured links.
+- Verification is exhaustive for canonical routes/content/API inventories and sampled for browser/axe accessibility; sampled checks are not full WCAG certification.
+- Detailed per-project limitations are retained in `investigation/KNOWN-DIVERGENCES.md` and the campaign report.
+
+## Licence
+
+Experiment tooling, templates and scripts: Apache-2.0. Upstream content remains under upstream terms/notices; see `ATTRIBUTION.md`.
+## Round 3 — Industrialised engineering
+
+Round 3 keeps certified Nift v4.24.0 and focuses on dependency-aware caching, avoiding whole-corpus rewrites, and independent verification. Full current-only results and honest target misses are in [`benchmarks/round3-results.json`](benchmarks/round3-results.json).
+
+- Changes: Hybrid pre-rendered API body/content-file pipeline: Python pre-renders the API compound main HTML into one small per-page JSON; Nift renders a thin shell and publishes all 6,782 pages in 2.33 s clean (down from 7.4 s Nift full build / 8.05 s Round 2 prepared total). Extractor split caches: compact state, maps, refs; content hashing detects same-size/mtime-preserved edits via ctime; maps/refs separate so doc-only edits avoid loading dependency data; reverse-reference dependency closure reparses referring XMLs on structural changes. API builder pickle cache, metadata-only index rebuild, structural/meta change flags, no subprocess, search/index write skipping on doc-only edits; pre-rendered page bodies preserve all IDs/signatures/docs/links/anchors.
+- Prepared-input publication: **2.53 s**, target 3.0 s
+- Settled no-change publication: **0.35 s**, target 0.2 s
+- Ordinary guide/content edit: **0.95 s**, target 0.5 s
+- API documentation edit: **0.79 s**, target 0.75 s
+- Incremental XML extraction: **0.35 s**, target 0.2 s
+- Add/delete document: **0.42 s**, target 0.3 s
+
+- Verification: site 0 issues across 154 routes; API: 6,620/6,620 pages, 67,522 members/signatures, 21,402 docs probes, 127,855 links, 10,307 anchors, 0 issues; negative controls: site 4/4 agent, API 4/4 agent.
+- v4.25 native task-runner evaluation is blocked: the candidate is not officially published/tagged (`published: false`); headline measurements use certified v4.24.0.
+- Round 1 and Round 2 history is preserved via repository tags `round1` and `round2`.

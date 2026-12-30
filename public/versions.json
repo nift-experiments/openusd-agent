@@ -1,0 +1,94 @@
+{
+    "versions" : [
+        {
+            "version" : "27.02",
+            "displayName" : "Dev (27.02)",
+            "tag" : "dev"
+        },
+        {
+            "version" : "26.11",
+            "displayName" : "Release (26.11)",
+	    "tag" : "release"
+        },
+        {
+            "version" : "26.08",
+            "displayName" : "26.08"
+        },
+        {
+            "version" : "26.05",
+            "displayName" : "26.05"
+        },
+        {
+            "version" : "26.03",
+            "displayName" : "26.03"
+        },
+        {
+            "version" : "25.11",
+            "displayName" : "25.11"
+        },
+        {
+            "version" : "25.08",
+            "displayName" : "25.08"
+        },
+        {
+            "version" : "25.05",
+            "displayName" : "25.05"
+        },
+        {
+            "version" : "25.02",
+            "displayName" : "25.02"
+        },
+        {
+            "version" : "24.11",
+            "displayName" : "24.11"
+        },
+        {
+            "version" : "24.08",
+            "displayName" : "24.08"
+        },
+        {
+            "version" : "24.05",
+            "displayName" : "24.05"
+        },
+        {
+            "version" : "24.03",
+            "displayName" : "24.03"
+        },
+        {
+            "version" : "23.11",
+            "displayName" : "23.11"
+        },
+        {
+            "version" : "23.08",
+            "displayName" : "23.08"
+        },
+        {
+            "version" : "23.05",
+            "displayName" : "23.05"
+        },
+        {
+            "version" : "23.02",
+            "displayName" : "23.02"
+        },
+        {
+            "version" : "22.11",
+            "displayName" : "22.11"
+        },
+        {
+            "version" : "22.08",
+            "displayName" : "22.08"
+        },
+        {
+            "version" : "22.05",
+            "displayName" : "22.05"
+        },
+        {
+            "version" : "22.03",
+            "displayName" : "22.03"
+        },
+        {
+            "version" : "21.11",
+            "displayName" : "21.11"
+        }
+    ]
+}
