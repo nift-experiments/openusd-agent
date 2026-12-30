@@ -1,0 +1,38 @@
+$[pp := "generated/api-pages/" + page.name + ".json"]$[meta := inject(pp)]<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$[html_escape(meta.name)] · $[html_escape(meta.kind)] · OpenUSD C++ API</title>
+<meta name="description" content="OpenUSD C++ API reference: $[attr_escape(meta.name)]">
+<meta name="generator" content="Nift">
+
+<link rel="stylesheet" href="/assets/site.css">
+<script>(()=>{try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}})()</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button class="icon-btn nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="/index.html"><strong>OpenUSD</strong><span>C++ API</span></a>
+  <nav class="top-links" aria-label="API">
+    <a href="/api/index.html">Developer Guide</a>
+    <a href="/api/annotated.html">Classes</a>
+    <a href="/api/namespaces.html">Namespaces</a>
+    <a href="/api/files.html">Files</a>
+    <a href="/api/modules.html">Modules</a>
+    <a href="/api/hierarchy.html">Hierarchy</a><a href="/index.html">Guides</a>
+    <a href="/index.html">Site Home</a>
+  </nav>
+  <div class="top-actions"><button class="icon-btn search-open" type="button" aria-haspopup="dialog" aria-controls="search-dialog">Search <kbd>/</kbd></button><button class="icon-btn theme-toggle" type="button" aria-label="Toggle colour theme">◐</button></div>
+</header>
+<div class="layout api-layout">
+  <main id="main" class="main api-main">
+$[meta.html]
+  </main>
+</div>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-panel"><div class="search-head"><h2 id="search-title">Search OpenUSD</h2><button class="icon-btn search-close" type="button" aria-label="Close search">×</button></div><input id="search-input" class="search-input" type="search" placeholder="Type to search..." autocomplete="off" aria-label="Search documentation"><div id="search-results" class="search-results" role="listbox"></div><p id="search-status" class="search-status" aria-live="polite"></p></div></dialog>
+<script src="/assets/site.js" defer></script>
+<div hidden aria-hidden="true">@content</div>
+</body>
+</html>

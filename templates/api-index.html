@@ -1,0 +1,27 @@
+$[mp := "generated/routes/" + page.name + ".json"]$[d := inject(mp)]<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$[html_escape(d.title)] · OpenUSD C++ API</title>
+<meta name="generator" content="Nift">
+<link rel="stylesheet" href="/assets/site.css">
+<script>(()=>{try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}})()</script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/index.html"><strong>OpenUSD</strong><span>C++ API</span></a><nav class="top-links" aria-label="API"><a href="/api/index.html">Developer Guide</a><a href="/api/annotated.html">Classes</a><a href="/api/namespaces.html">Namespaces</a><a href="/api/files.html">Files</a><a href="/api/modules.html">Modules</a><a href="/api/hierarchy.html">Hierarchy</a><a href="/index.html">Guides</a></nav><div class="top-actions"><button class="icon-btn search-open" type="button" aria-haspopup="dialog" aria-controls="search-dialog">Search <kbd>/</kbd></button><button class="icon-btn theme-toggle" type="button" aria-label="Toggle colour theme">◐</button></div></header>
+<main id="main" class="main api-main">
+<h1>$[html_escape(d.title)]</h1>
+@if(d.index_type == 'classes'){
+  @for(group : d.items){<h2 id="letter-$[attr_escape(group.letter)]">$[html_escape(group.letter)]</h2><ul class="api-index">@for(it : group.items){<li><a href="$[attr_escape(it.href)]"><code>$[html_escape(it.name)]</code></a> <span class="api-mod">$[html_escape(it.kind)]</span>@if(it.brief){ — $[html_escape(it.brief)]}</li>}</ul>}
+} else {@if(d.index_type == 'hierarchy'){
+  <ul class="api-tree">@for(it : d.items){<li style="padding-left:$[it.depth]rem"><a href="$[attr_escape(it.href)]">$[html_escape(it.name)]</a></li>}</ul>
+} else {
+  <ul class="api-index">@for(it : d.items){<li><a href="$[attr_escape(it.href)]"><code>$[html_escape(it.name)]</code></a> <span class="api-mod">$[html_escape(it.kind)]</span>@if(it.brief){ — $[html_escape(it.brief)]}</li>}</ul>
+}}
+<footer class="doc-footer"><p>OpenUSD $[d.label] C++ API · Doxygen XML extraction + Nift templates · TOST 1.0 / Apache-2.0</p></footer>
+</main>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-panel"><div class="search-head"><h2 id="search-title">Search OpenUSD</h2><button class="icon-btn search-close" type="button" aria-label="Close search">×</button></div><input id="search-input" class="search-input" type="search" placeholder="Type to search..." autocomplete="off" aria-label="Search documentation"><div id="search-results" class="search-results" role="listbox"></div><p id="search-status" class="search-status" aria-live="polite"></p></div></dialog>
+<script src="/assets/site.js" defer></script>
+<div hidden aria-hidden="true">@content</div>
+</body>
+</html>
