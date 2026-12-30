@@ -1,0 +1,445 @@
+{
+  "project": "openusd",
+  "host": "g6-dedicated-4 4vCPU/8GiB us-sea",
+  "date": "2026-12-30T08:31:38Z",
+  "upstream": {
+    "doxygen_full_html_xml_seconds": 278.02,
+    "doxygen_full_peak_rss_mib": 839.04,
+    "sphinx_guides_seconds": 52.74,
+    "sphinx_peak_rss_mib": 183.64,
+    "output_guides": {
+      "files": 426,
+      "bytes": 35812365,
+      "html_pages": 154,
+      "js_bytes": 472042,
+      "js_files": 12,
+      "css_bytes": 219040,
+      "top_js": [
+        [
+          "searchindex.js",
+          321313
+        ],
+        [
+          "_static/jquery.js",
+          89501
+        ],
+        [
+          "_static/searchtools.js",
+          21782
+        ],
+        [
+          "_static/design-tabs.js",
+          7464
+        ],
+        [
+          "_static/js/versions.js",
+          7365
+        ],
+        [
+          "_static/sphinx_highlight.js",
+          5123
+        ],
+        [
+          "_static/js/theme.js",
+          5023
+        ],
+        [
+          "_static/language_data.js",
+          4598
+        ],
+        [
+          "_static/doctools.js",
+          4322
+        ],
+        [
+          "_static/_sphinx_javascript_frameworks_compat.js",
+          4289
+        ]
+      ]
+    },
+    "output_api": {
+      "files": 24390,
+      "bytes": 1235875418,
+      "html_pages": 8420,
+      "js_bytes": 12467808,
+      "js_files": 3173,
+      "css_bytes": 112385,
+      "top_js": [
+        [
+          "search/all_c.js",
+          773961
+        ],
+        [
+          "search/functions_7.js",
+          750759
+        ],
+        [
+          "search/all_8.js",
+          334080
+        ],
+        [
+          "search/all_18.js",
+          289860
+        ],
+        [
+          "search/functions_3.js",
+          260336
+        ],
+        [
+          "search/all_1a.js",
+          234105
+        ],
+        [
+          "hierarchy.js",
+          227666
+        ],
+        [
+          "search/all_6.js",
+          220521
+        ],
+        [
+          "annotated_dup.js",
+          209599
+        ],
+        [
+          "search/functions_13.js",
+          185235
+        ]
+      ]
+    },
+    "combined_copy_seconds": 4.057,
+    "complete_cold_seconds": 334.82,
+    "guide_only_sphinx_seconds": 52.74,
+    "api_only_doxygen_seconds": 278.02
+  },
+  "doxygen_xml_only": {
+    "seconds": 36.51,
+    "peak_rss_mib": 831.54
+  },
+  "faithful": {
+    "cold_stages_after_external_extraction": {
+      "n": 2,
+      "median": 56.8717,
+      "min": 55.9458,
+      "max": 57.7975,
+      "samples": [
+        55.9458,
+        57.7975
+      ]
+    },
+    "warm_stages_after_external_extraction": {
+      "n": 2,
+      "median": 31.4805,
+      "min": 31.3588,
+      "max": 31.6022,
+      "samples": [
+        31.3588,
+        31.6022
+      ]
+    },
+    "cold_breakdown": [
+      {
+        "extract_json": 25.7522,
+        "prepare": 26.2946,
+        "nift_render": 5.7507,
+        "complete_with_doxygen_xml_and_sphinx": 147.05,
+        "peak_rss_mib": 235.95
+      },
+      {
+        "extract_json": 24.0105,
+        "prepare": 26.2446,
+        "nift_render": 5.6907,
+        "complete_with_doxygen_xml_and_sphinx": 145.2,
+        "peak_rss_mib": 236.65
+      }
+    ],
+    "nift_nochange": {
+      "n": 5,
+      "median": 5.8399,
+      "min": 5.8098,
+      "max": 5.9752,
+      "samples": [
+        5.8098,
+        5.8367,
+        5.8399,
+        5.8835,
+        5.9752
+      ]
+    },
+    "complete_cold_with_doxygen_xml_and_sphinx": 146.12,
+    "output": {
+      "files": 6895,
+      "bytes": 105943458,
+      "html_pages": 6620,
+      "js_bytes": 475018,
+      "js_files": 13,
+      "css_bytes": 286675,
+      "top_js": [
+        [
+          "searchindex.js",
+          321313
+        ],
+        [
+          "_static/jquery.js",
+          89501
+        ],
+        [
+          "_static/searchtools.js",
+          21782
+        ],
+        [
+          "_static/design-tabs.js",
+          7464
+        ],
+        [
+          "_static/js/versions.js",
+          7365
+        ],
+        [
+          "_static/sphinx_highlight.js",
+          5123
+        ],
+        [
+          "_static/js/theme.js",
+          5023
+        ],
+        [
+          "_static/language_data.js",
+          4598
+        ],
+        [
+          "_static/doctools.js",
+          4322
+        ],
+        [
+          "_static/_sphinx_javascript_frameworks_compat.js",
+          4289
+        ]
+      ]
+    },
+    "template_edit_nift_all_pages": {
+      "n": 3,
+      "median": 5.8815,
+      "min": 5.7953,
+      "max": 5.9365,
+      "samples": [
+        5.7953,
+        5.8815,
+        5.9365
+      ]
+    },
+    "targeted_guide": {
+      "n": 5,
+      "median": 0.0297,
+      "min": 0.0285,
+      "max": 0.0329,
+      "samples": [
+        0.0285,
+        0.0288,
+        0.0297,
+        0.0305,
+        0.0329
+      ]
+    },
+    "targeted_api_page": {
+      "n": 5,
+      "median": 0.0833,
+      "min": 0.0815,
+      "max": 0.0847,
+      "samples": [
+        0.0815,
+        0.083,
+        0.0833,
+        0.0846,
+        0.0847
+      ]
+    },
+    "guide_prepare_stage": {
+      "n": 2,
+      "median": 18.2268,
+      "min": 18.2055,
+      "max": 18.248,
+      "samples": [
+        18.2055,
+        18.248
+      ]
+    },
+    "search_index_stage": {
+      "n": 3,
+      "median": 4.3881,
+      "min": 4.3839,
+      "max": 4.4293,
+      "samples": [
+        4.3839,
+        4.3881,
+        4.4293
+      ]
+    },
+    "api_extract_and_prepare": {
+      "n": 2,
+      "median": 27.9457,
+      "min": 27.4912,
+      "max": 28.4001,
+      "samples": [
+        27.4912,
+        28.4001
+      ]
+    },
+    "initial_js": {
+      "initial_js_bytes": 10046,
+      "scripts": [
+        [
+          "_static/js/theme.js",
+          5023
+        ],
+        [
+          "_static/js/theme.js",
+          5023
+        ]
+      ]
+    }
+  },
+  "agent": {
+    "cold_stages_after_external_extraction": {
+      "n": 2,
+      "median": 57.1967,
+      "min": 56.4389,
+      "max": 57.9544,
+      "samples": [
+        56.4389,
+        57.9544
+      ]
+    },
+    "warm_stages_after_external_extraction": {
+      "n": 2,
+      "median": 32.3123,
+      "min": 32.1531,
+      "max": 32.4715,
+      "samples": [
+        32.1531,
+        32.4715
+      ]
+    },
+    "cold_breakdown": [
+      {
+        "extract_json": 25.5863,
+        "prepare": 25.9755,
+        "nift_render": 6.3926,
+        "complete_with_doxygen_xml_and_sphinx": 147.2,
+        "peak_rss_mib": 239.12
+      },
+      {
+        "extract_json": 24.0759,
+        "prepare": 26.0945,
+        "nift_render": 6.2685,
+        "complete_with_doxygen_xml_and_sphinx": 145.69,
+        "peak_rss_mib": 314.86
+      }
+    ],
+    "nift_nochange": {
+      "n": 5,
+      "median": 6.5797,
+      "min": 6.4917,
+      "max": 6.7361,
+      "samples": [
+        6.4917,
+        6.574,
+        6.5797,
+        6.5905,
+        6.7361
+      ]
+    },
+    "complete_cold_with_doxygen_xml_and_sphinx": 146.45,
+    "output": {
+      "files": 6704,
+      "bytes": 87177198,
+      "html_pages": 6620,
+      "js_bytes": 5095,
+      "js_files": 1,
+      "css_bytes": 9529,
+      "top_js": [
+        [
+          "assets/site.js",
+          5095
+        ]
+      ]
+    },
+    "template_edit_nift_all_pages": {
+      "n": 3,
+      "median": 7.0161,
+      "min": 6.9888,
+      "max": 7.065,
+      "samples": [
+        6.9888,
+        7.0161,
+        7.065
+      ]
+    },
+    "targeted_guide": {
+      "n": 5,
+      "median": 0.0309,
+      "min": 0.0301,
+      "max": 0.0331,
+      "samples": [
+        0.0301,
+        0.0301,
+        0.0309,
+        0.0318,
+        0.0331
+      ]
+    },
+    "targeted_api_page": {
+      "n": 5,
+      "median": 0.0922,
+      "min": 0.0903,
+      "max": 0.0938,
+      "samples": [
+        0.0903,
+        0.0913,
+        0.0922,
+        0.0927,
+        0.0938
+      ]
+    },
+    "guide_prepare_stage": {
+      "n": 2,
+      "median": 18.2263,
+      "min": 18.0271,
+      "max": 18.4255,
+      "samples": [
+        18.0271,
+        18.4255
+      ]
+    },
+    "search_index_stage": {
+      "n": 3,
+      "median": 4.2661,
+      "min": 4.2559,
+      "max": 4.3036,
+      "samples": [
+        4.2559,
+        4.2661,
+        4.3036
+      ]
+    },
+    "api_extract_and_prepare": {
+      "n": 2,
+      "median": 27.0068,
+      "min": 26.9968,
+      "max": 27.0168,
+      "samples": [
+        26.9968,
+        27.0168
+      ]
+    },
+    "initial_js": {
+      "initial_js_bytes": 5095,
+      "scripts": [
+        [
+          "/assets/site.js",
+          5095
+        ]
+      ]
+    }
+  }
+}

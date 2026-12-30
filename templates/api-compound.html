@@ -1,0 +1,65 @@
+$[mp := "generated/routes/" + page.name + ".json"]$[d := inject(mp)]<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$[html_escape(d.name)] · $[html_escape(d.kind)] · OpenUSD C++ API</title>
+<meta name="description" content="OpenUSD C++ API reference: $[attr_escape(d.name)]">
+<meta name="generator" content="Nift">
+
+<link rel="stylesheet" href="/assets/site.css">
+<script>(()=>{try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}})()</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button class="icon-btn nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="/index.html"><strong>OpenUSD</strong><span>C++ API</span></a>
+  <nav class="top-links" aria-label="API">
+    <a href="/api/index.html">Developer Guide</a>
+    <a href="/api/annotated.html">Classes</a>
+    <a href="/api/namespaces.html">Namespaces</a>
+    <a href="/api/files.html">Files</a>
+    <a href="/api/modules.html">Modules</a>
+    <a href="/api/hierarchy.html">Hierarchy</a><a href="/index.html">Guides</a>
+    <a href="/index.html">Site Home</a>
+  </nav>
+  <div class="top-actions"><button class="icon-btn search-open" type="button" aria-haspopup="dialog" aria-controls="search-dialog">Search <kbd>/</kbd></button><button class="icon-btn theme-toggle" type="button" aria-label="Toggle colour theme">◐</button></div>
+</header>
+<div class="layout api-layout">
+  <main id="main" class="main api-main">
+<span id="details"></span>
+    <p class="api-kicker">$[html_escape(d.kind)] @if(d.location.file){· @if(d.source_href){<a href="$[attr_escape(d.source_href)]">$[html_escape(d.location.file)]@if(d.location.line){:$[d.location.line]}</a>} else {$[html_escape(d.location.file)]@if(d.location.line){:$[d.location.line]}}}</p>
+    <h1>$[html_escape(d.name)]</h1>
+@if(d.templateparams.size() > 0){<p class="api-template">template&lt;@for(t : d.templateparams){$[html_escape(t.type)] $[html_escape(t.name)]@if(t.default){ = $[html_escape(t.default)]}}&gt;</p>}
+    <div class="api-brief">$[d.brief]</div>
+    $[d.detail]
+@if(d.bases.size() > 0){<section><h2>Inherits</h2><ul class="api-refs">@for(b : d.bases){<li>@if(b.href){<a href="$[attr_escape(b.href)]">$[html_escape(b.name)]</a>} else {$[html_escape(b.name)]} <span class="api-mod">$[html_escape(b.prot)]</span></li>}</ul></section>}
+@if(d.derived.size() > 0){<section><h2>Inherited by</h2><ul class="api-refs">@for(b : d.derived){<li>@if(b.href){<a href="$[attr_escape(b.href)]">$[html_escape(b.name)]</a>} else {$[html_escape(b.name)]}</li>}</ul></section>}
+@if(d.inner.size() > 0){<section><h2>Nested Types</h2><ul class="api-refs">@for(it : d.inner){<li>@if(it.href){<a href="$[attr_escape(it.href)]">$[html_escape(it.name)]</a>} else {$[html_escape(it.name)]} <span class="api-mod">$[html_escape(it.kind)]</span></li>}</ul></section>}
+@if(d.includes.size() > 0){<section><h2>Included Files</h2><ul class="api-refs">@for(inc : d.includes){<li>@if(inc.href){<a href="$[attr_escape(inc.href)]"><code>$[html_escape(inc.file)]</code></a>} else {<code>$[html_escape(inc.file)]</code>}</li>}</ul></section>}
+@for(sec : d.sections){
+<section class="member-section" aria-label="$[html_escape(sec.kind)]">@if(sec.header){<h2 id="sec-$[html_escape(sec.kind)]">$[html_escape(sec.header)]</h2>} else {<h2 id="sec-$[html_escape(sec.kind)]">$[html_escape(sec.kind)]</h2>}
+@if(sec.description){<div class="section-description">$[sec.description]</div>}
+@for(m : sec.members){
+<article class="member" id="$[attr_escape(m.id)]">@if(m.alias_id){<span id="$[attr_escape(m.alias_id)]"></span>}
+  <div class="member-head"><span class="member-kind">$[html_escape(m.kind)]</span>@if(m.source_href){ <a class="source-link" href="$[attr_escape(m.source_href)]">source</a>}</div>
+  <pre class="member-signature"><code>$[html_escape(m.signature)]</code></pre>
+  @if(m.initializer){<p class="member-init">Initializer: <code>$[html_escape(m.initializer)]</code></p>}
+  $[m.brief]
+  $[m.detail]
+  @if(m.params.size() > 0){<dl class="member-params">@for(p : m.params){<dt>@if(p.type){<code>$[html_escape(p.type)]</code> }<strong>$[html_escape(p.name)]</strong>@if(p.default){ = <code>$[html_escape(p.default)]</code>}</dt><dd>@if(p.dir){<span class="api-mod">$[html_escape(p.dir)]</span>}</dd>}</dl>}
+  $[m.return_doc]
+  @if(m.enumvalues.size() > 0){<table class="enum-values"><caption>Enumerator values</caption><thead><tr><th>Name</th><th>Value</th><th>Description</th></tr></thead><tbody>@for(e : m.enumvalues){<tr@if(e.alias_id){ id="$[attr_escape(e.alias_id)]"}>@if(e.alias_id){<span id="$[attr_escape(e.alias_id)]"></span>}<td><code>$[html_escape(e.name)]</code></td><td>@if(e.value){<code>$[html_escape(e.value)]</code>}</td><td>$[e.brief]$[e.detail]</td></tr>}</tbody></table>}
+</article>
+}
+</section>
+}
+    <footer class="doc-footer"><p>OpenUSD $[d.label] C++ API · Doxygen XML extraction + Nift templates · TOST 1.0 / Apache-2.0 · <a href="/index.html">OpenUSD guides</a></p></footer>
+  </main>
+</div>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-panel"><div class="search-head"><h2 id="search-title">Search OpenUSD</h2><button class="icon-btn search-close" type="button" aria-label="Close search">×</button></div><input id="search-input" class="search-input" type="search" placeholder="Type to search..." autocomplete="off" aria-label="Search documentation"><div id="search-results" class="search-results" role="listbox"></div><p id="search-status" class="search-status" aria-live="polite"></p></div></dialog>
+<script src="/assets/site.js" defer></script>
+<div hidden aria-hidden="true">@content</div>
+</body>
+</html>
