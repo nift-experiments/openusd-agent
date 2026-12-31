@@ -107,13 +107,14 @@ def build(api_json, prefix='docs/api', label='MaterialX', tracked_out=None, mani
         else:
             pending.append((cid, meta, sv))
     results = []
-    jobs = int(os.environ.get('OPENUSD_JOBS','1')) or 1
+    jobs = 1  # parallel body generation rejected in Round 8 (memory amplification)
     if len(pending) > 16 and jobs > 1:
         global _PAR_BUILD
         _PAR_BUILD = {'src':src,'prefix':prefix,'label':label,'routes':routes,'pages':pages,'renderer':renderer,'sig':dict((cid,sv) for cid,meta,sv in pending)}
         import multiprocessing as mp
         with mp.get_context('fork').Pool(processes=min(jobs,len(pending))) as pool:
-            results = pool.map(_par_build_one, [cid for cid,meta,sv in pending], chunksize=16)
+            for rr in pool.imap_unordered(_par_build_one, [cid for cid,meta,sv in pending], chunksize=4):
+                results.append(rr)
     else:
         for cid, meta, sv in pending:
             route_id = 'index' if cid == 'indexpage' else cid
