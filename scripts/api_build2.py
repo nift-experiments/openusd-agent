@@ -53,6 +53,20 @@ def struct_sig(data):
     return sha256_bytes(json.dumps({'name': data.get('name',''), 'kind': data.get('kind',''), 'bases': [b.get('name','') for b in data.get('bases',[])], 'members': ids}, ensure_ascii=False, separators=(',',':')).encode())
 
 
+
+_PAR_BUILD = {}
+
+def _par_build_one(cid):
+    src, prefix, label, routes, pages, renderer, sv = (_PAR_BUILD[k] for k in ('src','prefix','label','routes','pages','renderer','sig'))
+    route_id = 'index' if cid == 'indexpage' else cid
+    data_src = json.loads((src/(cid + '.json')).read_text(encoding='utf-8'))
+    data, raw = normalize(data_src, prefix, label)
+    wrote = write_text_if_changed(routes/(route_id + '.json'), raw)
+    page_json = {'name': data.get('name',''), 'kind': data.get('kind',''), 'location': data.get('location',{}) or {}, 'label': label, 'html': renderer(data)}
+    write_json_if_changed(pages/(route_id + '.json'), page_json, compact=True)
+    bases = [b.get('name','') for b in data.get('bases',[]) if isinstance(b, dict)]
+    return {'cid':cid,'route_id':route_id,'wrote':wrote,'name':data.get('name',''),'kind':data.get('kind',''),'brief':plain_brief(data.get('brief','')),'bases':bases,'ss':struct_sig(data),'sv':sv or []}
+
 def build(api_json, prefix='docs/api', label='MaterialX', tracked_out=None, manifest=None, sig=None):
     t0 = time.perf_counter(); src = Path(api_json); prefix = prefix.strip('/')
     idx = json.loads((src/'_index.json').read_text())['compounds']
@@ -82,33 +96,45 @@ def build(api_json, prefix='docs/api', label='MaterialX', tracked_out=None, mani
     new_cache = {}; tracked = []; changed = 0; unchanged = 0; read_count = 0; changed_routes = []
     meta_changed = False; structural = False
     current_cids = set(idx)
+    pending = []
     for cid, meta in idx.items():
-        sp = src/(cid + '.json'); route_id = 'index' if cid == 'indexpage' else cid
+        route_id = 'index' if cid == 'indexpage' else cid
         sv = sig.get(cid + '.json')
         ce = cache.get(cid)
         if ce and sv is not None and ce.get('sig') == sv and ce.get('routes_exist') and (routes/(route_id+'.json')).exists() and (pages/(route_id+'.json')).exists():
             new_cache[cid] = ce; unchanged += 1
             tracked.append({'name': f'{prefix}/{route_id}', 'title': ce.get('name') or cid, 'template': 'templates/api-compound.html'})
-            continue
-        data_src = json.loads(sp.read_text(encoding='utf-8'))
-        data, raw = normalize(data_src, prefix, label)
+        else:
+            pending.append((cid, meta, sv))
+    results = []
+    jobs = int(os.environ.get('OPENUSD_JOBS','1')) or 1
+    if len(pending) > 16 and jobs > 1:
+        global _PAR_BUILD
+        _PAR_BUILD = {'src':src,'prefix':prefix,'label':label,'routes':routes,'pages':pages,'renderer':renderer,'sig':dict((cid,sv) for cid,meta,sv in pending)}
+        import multiprocessing as mp
+        with mp.get_context('fork').Pool(processes=min(jobs,len(pending))) as pool:
+            results = pool.map(_par_build_one, [cid for cid,meta,sv in pending], chunksize=16)
+    else:
+        for cid, meta, sv in pending:
+            route_id = 'index' if cid == 'indexpage' else cid
+            data_src = json.loads((src/(cid + '.json')).read_text(encoding='utf-8'))
+            data, raw = normalize(data_src, prefix, label)
+            wrote = write_text_if_changed(routes/(route_id + '.json'), raw)
+            page_json = {'name': data.get('name',''), 'kind': data.get('kind',''), 'location': data.get('location',{}) or {}, 'label': label, 'html': renderer(data)}
+            write_json_if_changed(pages/(route_id + '.json'), page_json, compact=True)
+            bases = [b.get('name','') for b in data.get('bases',[]) if isinstance(b, dict)]
+            results.append({'cid':cid,'route_id':route_id,'wrote':wrote,'name':data.get('name',''),'kind':data.get('kind',''),'brief':plain_brief(data.get('brief','')),'bases':bases,'ss':struct_sig(data),'sv':sv or []})
+    for r in results:
+        cid=r['cid']; route_id=r['route_id']; ce=cache.get(cid)
         read_count += 1
-        wrote = write_text_if_changed(routes/(route_id + '.json'), raw)
-        page_json = {'name': data.get('name',''), 'kind': data.get('kind',''), 'location': data.get('location',{}) or {}, 'label': label, 'html': renderer(data)}
-        write_json_if_changed(pages/(route_id + '.json'), page_json, compact=True)
-        if wrote:
+        if r['wrote']:
             changed += 1; changed_routes.append(f'{prefix}/{route_id}')
         else: unchanged += 1
-        bases = [b.get('name','') for b in data.get('bases',[]) if isinstance(b, dict)]
-        ss = struct_sig(data)
-        if ce is None or ce.get('struct_sig') != ss:
-            structural = True
-        if (ce is None or ce.get('name') != data.get('name','') or ce.get('kind') != data.get('kind','') or
-            ce.get('brief') != plain_brief(data.get('brief','')) or ce.get('bases') != bases):
-            meta_changed = True
-        new_cache[cid] = {'sig': sv or [], 'kind': data.get('kind',''), 'name': data.get('name',''),
-                          'brief': plain_brief(data.get('brief','')), 'bases': bases, 'routes_exist': True, 'struct_sig': ss}
-        tracked.append({'name': f'{prefix}/{route_id}', 'title': data.get('name') or cid, 'template': 'templates/api-compound.html'})
+        bases=r['bases']; ss=r['ss']; name=r['name']; kind=r['kind']; brief=r['brief']
+        if ce is None or ce.get('struct_sig') != ss: structural = True
+        if (ce is None or ce.get('name') != name or ce.get('kind') != kind or ce.get('brief') != brief or ce.get('bases') != bases): meta_changed = True
+        new_cache[cid] = {'sig': r['sv'], 'kind': kind, 'name': name, 'brief': brief, 'bases': bases, 'routes_exist': True, 'struct_sig': ss}
+        tracked.append({'name': f'{prefix}/{route_id}', 'title': name or cid, 'template': 'templates/api-compound.html'})
     for cid in list(cache):
         if cid not in current_cids:
             rid = 'index' if cid=='indexpage' else cid

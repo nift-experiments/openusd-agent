@@ -374,6 +374,32 @@ def _index_from_maps(maps):
             index[cid]={'kind':meta.get('kind',''),'name':meta.get('name',''),'xml':name}
     return index
 
+
+
+_PAR_OLD_HASH = {}
+
+def _par_maps(path_str):
+    from pathlib import Path as _P
+    p = _P(path_str); st = p.stat(); h = _hash_file(p)
+    if _PAR_OLD_HASH.get(p.name) == h:
+        return (p.name, st.st_size, st.st_mtime_ns, st.st_ctime_ns, h, None, None, None, None)
+    c, m, refs, ms = parse_file_maps(p)
+    return (p.name, st.st_size, st.st_mtime_ns, st.st_ctime_ns, h, c, m, sorted(refs), ms)
+
+_PAR_CTX = None
+_PAR_OUT = None
+
+def _par_extract(path_str):
+    from pathlib import Path as _P
+    p = _P(path_str)
+    cnt = 0
+    for rec in parse_compound(p, _PAR_CTX, brief_only=False):
+        fp = _PAR_OUT / (rec['id'] + '.json')
+        data = json.dumps(rec, ensure_ascii=False, separators=(',', ':'))
+        tmp = fp.with_name(fp.name + f'.tmp{os.getpid()}')
+        tmp.write_text(data, encoding='utf-8'); os.replace(tmp, fp); cnt += 1
+    return cnt
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--xml', required=True)
@@ -381,6 +407,7 @@ def main():
     ap.add_argument('--source-url', default='')
     ap.add_argument('--only-index', action='store_true')
     ap.add_argument('--hash', action='store_true')
+    ap.add_argument('--jobs', type=int, default=0)
     args = ap.parse_args()
     xml = Path(args.xml); out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
@@ -441,23 +468,40 @@ def main():
             ent=old_maps[name]
             changed_symbols |= set(ent.get('compounds',{})) | set(ent.get('members',{})) | set(ent.get('member_sigs',{}))
             del new_maps[name]
-    for p in files:
-        if p.name not in candidates: continue
-        st=p.stat(); h=_hash_file(p)
-        prev=old_state.get(p.name)
-        if prev and len(prev)>3 and prev[3] == h and p.name in old_maps:
-            new_state[p.name]=[st.st_size, st.st_mtime_ns, st.st_ctime_ns, h]
-            continue
-        c,m,refs,ms=parse_file_maps(p)
+    cand_paths=[p for p in files if p.name in candidates]
+    jobs = args.jobs or min(4, os.cpu_count() or 1)
+    map_results=None
+    if len(cand_paths)>8 and jobs>1:
+        global _PAR_OLD_HASH
+        _PAR_OLD_HASH={n:(old_state.get(n) or [None]*4)[3] for n in candidates}
+        import multiprocessing as mp
+        with mp.get_context('fork').Pool(processes=min(jobs,len(cand_paths))) as pool:
+            map_results=pool.map(_par_maps,[str(p) for p in cand_paths],chunksize=8)
+    def _apply_map_result(name,size,mtime,ctime,h,c,m,refs,ms):
+        nonlocal maps_changed
+        if c is None:
+            new_state[name]=[size,mtime,ctime,h]
+            return
         ent={'compounds':c,'members':m,'member_sigs':ms}
-        old=old_maps.get(p.name)
-        new_maps[p.name]=ent
-        new_refs[p.name]=sorted(refs)
-        new_state[p.name]=[st.st_size, st.st_mtime_ns, st.st_ctime_ns, h]
-        content_changed.add(p.name)
+        old=old_maps.get(name)
+        new_maps[name]=ent
+        new_refs[name]=sorted(refs)
+        new_state[name]=[size,mtime,ctime,h]
+        content_changed.add(name)
         if old is None or old.get('compounds')!=c or old.get('members')!=m or old.get('member_sigs')!=ms:
             maps_changed=True
-            changed_symbols |= _map_diff_symbols(old or {}, ent)
+            changed_symbols.update(_map_diff_symbols(old or {}, ent))
+    if map_results is not None:
+        for r in map_results: _apply_map_result(*r)
+    else:
+        for p in cand_paths:
+            st=p.stat(); h=_hash_file(p)
+            prev=old_state.get(p.name)
+            if prev and len(prev)>3 and prev[3] == h and p.name in old_maps:
+                new_state[p.name]=[st.st_size, st.st_mtime_ns, st.st_ctime_ns, h]
+                continue
+            c,m,refs,ms=parse_file_maps(p)
+            _apply_map_result(p.name,st.st_size,st.st_mtime_ns,st.st_ctime_ns,h,c,m,refs,ms)
     if not content_changed and not any(name not in current_names for name in old_maps):
         state_path.write_bytes(pickle.dumps(new_state, protocol=4))
         print(json.dumps({'seconds':round(time.perf_counter()-t0,3),'compounds':0,'written':0,'unchanged':0,'content_same':True}))
@@ -477,6 +521,7 @@ def main():
     for ent in new_maps.values():
         compounds.update(ent.get('compounds',{})); members.update(ent.get('members',{}))
     ctx = Context(compounds, members, args.source_url)
+    t_map = time.perf_counter()
     written = 0; unchanged = 0
     if not maps_changed and index_path.exists() and not any(name not in current_names for name in old_maps):
         # Documentation-only edit: index and maps are unchanged; only changed XML compounds are rewritten.
@@ -492,14 +537,25 @@ def main():
     for ent in old_maps.values(): old_cids |= set(ent.get('compounds',{}))
     index = _index_from_maps(new_maps)
     new_cids=set(index)
+    todo = [p for p in files if p.name in extract_dirty or p.name not in old_maps]
     for p in files:
-        if p.name not in extract_dirty and p.name in old_maps:
+        if p.name in old_maps and p.name not in extract_dirty:
             unchanged += len(old_maps[p.name].get('compounds',{}))
-            continue
-        for rec in parse_compound(p, ctx, brief_only=False):
-            cid = rec['id']
-            fp = out / (cid + '.json'); data = json.dumps(rec, ensure_ascii=False, separators=(',', ':'))
-            tmp = fp.with_name(fp.name + '.tmp'); tmp.write_text(data, encoding='utf-8'); os.replace(tmp, fp); written += 1
+    jobs = args.jobs or min(4, os.cpu_count() or 1)
+    if len(todo) > 8 and jobs > 1:
+        global _PAR_CTX, _PAR_OUT
+        _PAR_CTX = ctx; _PAR_OUT = out
+        import multiprocessing as mp
+        mpctx = mp.get_context('fork')
+        with mpctx.Pool(processes=min(jobs, len(todo))) as pool:
+            for cnt in pool.imap_unordered(_par_extract, [str(p) for p in todo], chunksize=8):
+                written += cnt
+    else:
+        for p in todo:
+            for rec in parse_compound(p, ctx, brief_only=False):
+                cid = rec['id']
+                fp = out / (cid + '.json'); data = json.dumps(rec, ensure_ascii=False, separators=(',', ':'))
+                tmp = fp.with_name(fp.name + '.tmp'); tmp.write_text(data, encoding='utf-8'); os.replace(tmp, fp); written += 1
     for cid in old_cids - new_cids:
         try: (out / (cid + '.json')).unlink()
         except FileNotFoundError: pass
@@ -514,6 +570,6 @@ def main():
         if name not in current_names: refs_all.pop(name, None)
     refs_path.write_bytes(pickle.dumps({'xml': refs_all}, protocol=4))
     state_path.write_bytes(pickle.dumps(new_state, protocol=4))
-    print(json.dumps({'seconds':round(time.perf_counter()-t0,3),'compounds':len(index),'written':written,'unchanged':unchanged,'reparsed_xml':len(extract_dirty),'maps_changed':maps_changed}))
+    print(json.dumps({'seconds':round(time.perf_counter()-t0,3),'map_seconds':round(t_map-t0,3),'extract_seconds':round(time.perf_counter()-t_map,3),'jobs':jobs,'compounds':len(index),'written':written,'unchanged':unchanged,'reparsed_xml':len(extract_dirty),'maps_changed':maps_changed}))
 
 if __name__ == '__main__': main()
