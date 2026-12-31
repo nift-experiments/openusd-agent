@@ -1,0 +1,63 @@
+{
+  "first_run": {
+    "rc": 0,
+    "status": "executed",
+    "wall_ms": 15574.2,
+    "artifacts": 0
+  },
+  "unchanged": {
+    "rc": 0,
+    "status": "up-to-date",
+    "wall_ms": 1567.9,
+    "output_equal": true
+  },
+  "deleted_output_restore": {
+    "rc": 0,
+    "status": "cache-hit",
+    "wall_ms": 8836.7,
+    "restored": true,
+    "output_equal": true,
+    "artifacts_restored": 20281
+  },
+  "cache_restore_after_state_loss": {
+    "rc": 0,
+    "status": "cache-hit",
+    "wall_ms": 8407.9,
+    "output_equal": true,
+    "artifacts_restored": 20281
+  },
+  "external_input_change_revert": {
+    "changed_status": "executed",
+    "changed_ms": 5518.9,
+    "revert_status": "cache-hit",
+    "revert_ms": 9066.5,
+    "output_equal_after_revert": true,
+    "external_kind": "staged-external-manifest"
+  },
+  "cache_corruption": {
+    "verify_rc": 1,
+    "verify_problem": true,
+    "restore_rc": 0,
+    "status": "executed",
+    "reasons": [
+      {
+        "type": "first-run"
+      },
+      {
+        "type": "cache-corrupt",
+        "message": "cached artifact failed integrity verification (public/api/struct_ts_regression_preventer_1_1___working_knot_state.html)"
+      }
+    ],
+    "recovered_output_equal": true,
+    "verify_sample": "{'ok': False, 'checked_entries': 2, 'checked_objects': 40562, 'problems': ['13a0f3971f471374a181339b1b812bfbbfaf56872cbcd69bba5321fd7c556f09: cached artifact failed integrity verification: 00005e638d885dd5159068bffe64090ab73675e7b61d06e615707b62cc949364', '8fc0c7a8e00621b8d16302f5c28230245d6b91739de1deaae5d87b8c45130552: cached artifact failed integrity verification: 00005e638d885dd5159068bffe64090ab73675e7b61d06e615707b62cc949364']}"
+  },
+  "shared_relocated_worktree": {
+    "first_rc": 0,
+    "first_status": "executed",
+    "second_rc": 0,
+    "second_status": "cache-hit",
+    "second_ms": 8528.4,
+    "artifact_restored": 20281,
+    "output_equal": true
+  }
+}
