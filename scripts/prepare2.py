@@ -227,7 +227,7 @@ def convert_guides(source_root: Path, manifest: dict, routes_titles=None, render
     prev = manifest['guides']; prev['sig'] = sig; prev['stats'] = stats; prev['files'] = sorted(sig.keys()); prev['routes_meta'] = routes_meta
     return {'guide_pages': len(files) + len(specials), 'rendered': len(converted) if not render_all else len(files), 'converted': len(converted), 'changed_routes': changed_routes, 'tracked_changed': tracked_changed, 'seconds': round(time.perf_counter()-t0, 3)}
 
-def api_stage(api_json: Path, manifest: dict):
+def api_stage(api_json: Path, manifest: dict, api_jobs=None):
     t0 = time.perf_counter(); prev = manifest.setdefault('api', {})
     sig = {}
     if api_json.exists():
@@ -239,7 +239,7 @@ def api_stage(api_json: Path, manifest: dict):
     if prev.get('sig') == sig and (GEN/'api-tracked.json').exists() and routes_dir.exists() and any(routes_dir.glob('*.json')):
         return {'changed': False, 'skipped': True, 'changed_routes': [], 'structural': False, 'tracked_changed': False, 'seconds': round(time.perf_counter()-t0, 4)}
     import api_build2
-    res = api_build2.build(api_json, API_PREFIX, 'OpenUSD', GEN/'api-tracked.json', GEN/'api-build-cache.pkl', sig)
+    res = api_build2.build(api_json, API_PREFIX, 'OpenUSD', GEN/'api-tracked.json', GEN/'api-build-cache.pkl', sig, jobs=api_jobs)
     prev['sig'] = sig
     return {'changed': True, **res, 'seconds': round(time.perf_counter()-t0, 3)}
 
@@ -391,7 +391,7 @@ def track_stage(manifest: dict, force=True):
     write_json_if_changed(ROOT/'.nift'/'tracked.json', {'tracked': final})
     return {'tracked': len(final), 'seconds': round(time.perf_counter()-t0, 3)}
 
-def prepare(source_root=None, api_json=None, stages='all', manifest=None):
+def prepare(source_root=None, api_json=None, stages='all', manifest=None, api_jobs=None):
     source_root = Path(source_root or ROOT/'source'/'docs')
     api_json = Path(api_json or ROOT/'source'/'api')
     manifest = load_manifest(ROOT) if manifest is None else manifest
@@ -406,7 +406,7 @@ def prepare(source_root=None, api_json=None, stages='all', manifest=None):
         out['guides'] = convert_guides(source_root, manifest)
         changed_routes += out['guides'].get('changed_routes', [])
     if 'api' in steps:
-        out['api'] = api_stage(api_json, manifest)
+        out['api'] = api_stage(api_json, manifest, api_jobs=api_jobs)
         changed_routes += out['api'].get('changed_routes', [])
     if 'guides' in steps or 'api' in steps:
         api_out = out.get('api', {})

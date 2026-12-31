@@ -7,8 +7,11 @@ optional incremental extraction keyed by XML file mtimes/hashes.
 """
 from __future__ import annotations
 import argparse, hashlib, html, json, os, pickle, re, time
-import xml.etree.ElementTree as ET
 from pathlib import Path
+try:
+    from lxml import etree as ET
+except Exception:  # pragma: no cover - stdlib fallback
+    import xml.etree.ElementTree as ET
 
 def esc(s): return html.escape(s or '', quote=False)
 def attr(s): return html.escape(s or '', quote=True)
@@ -332,26 +335,53 @@ def build_maps(xml_dir: Path):
                 if mid: members[mid] = cid
     return compounds, members
 
-def parse_file_maps(path: Path):
+_RE_CD=re.compile(rb'<compounddef\b([^>]*)>(.*?)</compounddef>',re.S)
+_RE_M=re.compile(rb'<memberdef\b([^>]*)>(.*?)</memberdef>',re.S)
+_RE_REF=re.compile(rb'refid="([^"]+)"')
+_RE_ATTR=re.compile(rb'\b([A-Za-z_]+)="([^"]*)"')
+_RE_STRIP_BLOCKS=[re.compile(rb'<templateparamlist>.*?</templateparamlist>',re.S),
+                  re.compile(rb'<param>.*?</param>',re.S),
+                  re.compile(rb'<briefdescription>.*?</briefdescription>',re.S),
+                  re.compile(rb'<detaileddescription>.*?</detaileddescription>',re.S),
+                  re.compile(rb'<inbodydescription>.*?</inbodydescription>',re.S),
+                  re.compile(rb'<enumvalue\b.*?</enumvalue>',re.S)]
+
+def _direct_text(body: bytes, tag: bytes):
+    m=re.search(rb'<'+tag+rb'(?:\s[^>]*)?>(.*?)</'+tag+rb'>',body,re.S)
+    if not m: return ''
+    v=m.group(1); lt=v.find(b'<')
+    if lt>=0: v=v[:lt]
+    return html.unescape(v.decode('utf-8','replace'))
+
+def parse_maps_bytes(data: bytes, stem: str):
     compounds={}; members={}; refs=set(); member_sigs={}
-    try:
-        root=ET.parse(path).getroot()
-    except Exception:
-        return compounds, members, refs, member_sigs
-    for cd in root.findall('compounddef'):
-        cid=cd.get('id','') or path.stem
-        compounds[cid]={'kind':cd.get('kind',''),'name':(cd.findtext('compoundname') or '').strip()}
-        for m in cd.findall('.//memberdef'):
-            mid=m.get('id')
-            if mid:
-                members[mid]=cid
-                sig_parts=[m.get('kind',''), m.findtext('name') or '', m.findtext('qualifiedname') or '',
-                           m.findtext('type') or '', m.findtext('definition') or '', m.findtext('argsstring') or '']
-                member_sigs[mid]=hashlib.blake2b('\x1f'.join(sig_parts).encode('utf-8','replace'), digest_size=8).hexdigest()
-    for el in root.iter():
-        rid=el.get('refid')
-        if rid: refs.add(rid)
+    for cm in _RE_CD.finditer(data):
+        attrs=dict(_RE_ATTR.findall(cm.group(1)))
+        cid=attrs.get(b'id',stem.encode()).decode() or stem
+        kind=attrs.get(b'kind',b'').decode()
+        body=cm.group(2)
+        cn=re.search(rb'<compoundname>(.*?)</compoundname>',body,re.S)
+        name=html.unescape(cn.group(1).decode('utf-8','replace')).strip() if cn else ''
+        compounds[cid]={'kind':kind,'name':name}
+        for mm in _RE_M.finditer(body):
+            ma=dict(_RE_ATTR.findall(mm.group(1)))
+            midb=ma.get(b'id')
+            if not midb: continue
+            mid=midb.decode(); mk=ma.get(b'kind',b'').decode(); mb=mm.group(2)
+            clean=mb
+            for pat in _RE_STRIP_BLOCKS: clean=pat.sub(b'',clean)
+            sig_parts=[mk, _direct_text(clean,b'name'), _direct_text(clean,b'qualifiedname'),
+                       _direct_text(clean,b'type'), _direct_text(clean,b'definition'), _direct_text(clean,b'argsstring')]
+            members[mid]=cid
+            member_sigs[mid]=hashlib.blake2b('\x1f'.join(sig_parts).encode('utf-8','replace'), digest_size=8).hexdigest()
+    refs=set(x.decode() for x in _RE_REF.findall(data))
     return compounds, members, refs, member_sigs
+
+def parse_file_maps(path: Path):
+    try:
+        return parse_maps_bytes(Path(path).read_bytes(), Path(path).stem)
+    except Exception:
+        return {}, {}, set(), {}
 
 def _hash_file(p: Path):
     h=hashlib.blake2b(digest_size=16)
@@ -378,12 +408,15 @@ def _index_from_maps(maps):
 
 _PAR_OLD_HASH = {}
 
+def _hash_bytes(data: bytes):
+    return hashlib.blake2b(data, digest_size=16).hexdigest()
+
 def _par_maps(path_str):
     from pathlib import Path as _P
-    p = _P(path_str); st = p.stat(); h = _hash_file(p)
+    p = _P(path_str); st = p.stat(); data = p.read_bytes(); h = _hash_bytes(data)
     if _PAR_OLD_HASH.get(p.name) == h:
         return (p.name, st.st_size, st.st_mtime_ns, st.st_ctime_ns, h, None, None, None, None)
-    c, m, refs, ms = parse_file_maps(p)
+    c, m, refs, ms = parse_maps_bytes(data, p.stem)
     return (p.name, st.st_size, st.st_mtime_ns, st.st_ctime_ns, h, c, m, sorted(refs), ms)
 
 _PAR_CTX = None
@@ -495,12 +528,12 @@ def main():
         for r in map_results: _apply_map_result(*r)
     else:
         for p in cand_paths:
-            st=p.stat(); h=_hash_file(p)
+            st=p.stat(); data=p.read_bytes(); h=_hash_bytes(data)
             prev=old_state.get(p.name)
             if prev and len(prev)>3 and prev[3] == h and p.name in old_maps:
                 new_state[p.name]=[st.st_size, st.st_mtime_ns, st.st_ctime_ns, h]
                 continue
-            c,m,refs,ms=parse_file_maps(p)
+            c,m,refs,ms=parse_maps_bytes(data,p.stem)
             _apply_map_result(p.name,st.st_size,st.st_mtime_ns,st.st_ctime_ns,h,c,m,refs,ms)
     if not content_changed and not any(name not in current_names for name in old_maps):
         state_path.write_bytes(pickle.dumps(new_state, protocol=4))

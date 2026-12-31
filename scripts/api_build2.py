@@ -57,7 +57,8 @@ def struct_sig(data):
 _PAR_BUILD = {}
 
 def _par_build_one(cid):
-    src, prefix, label, routes, pages, renderer, sv = (_PAR_BUILD[k] for k in ('src','prefix','label','routes','pages','renderer','sig'))
+    src, prefix, label, routes, pages, renderer, sigs = (_PAR_BUILD[k] for k in ('src','prefix','label','routes','pages','renderer','sig'))
+    sv = sigs.get(cid)
     route_id = 'index' if cid == 'indexpage' else cid
     data_src = json.loads((src/(cid + '.json')).read_text(encoding='utf-8'))
     data, raw = normalize(data_src, prefix, label)
@@ -67,7 +68,7 @@ def _par_build_one(cid):
     bases = [b.get('name','') for b in data.get('bases',[]) if isinstance(b, dict)]
     return {'cid':cid,'route_id':route_id,'wrote':wrote,'name':data.get('name',''),'kind':data.get('kind',''),'brief':plain_brief(data.get('brief','')),'bases':bases,'ss':struct_sig(data),'sv':sv or []}
 
-def build(api_json, prefix='docs/api', label='MaterialX', tracked_out=None, manifest=None, sig=None):
+def build(api_json, prefix='docs/api', label='MaterialX', tracked_out=None, manifest=None, sig=None, jobs=None):
     t0 = time.perf_counter(); src = Path(api_json); prefix = prefix.strip('/')
     idx = json.loads((src/'_index.json').read_text())['compounds']
     routes = ROOT/'generated'/'routes'/prefix
@@ -107,14 +108,18 @@ def build(api_json, prefix='docs/api', label='MaterialX', tracked_out=None, mani
         else:
             pending.append((cid, meta, sv))
     results = []
-    jobs = 1  # parallel body generation rejected in Round 8 (memory amplification)
+    if jobs is None:
+        jobs = int(os.environ.get('OPENUSD_API_JOBS', str(min(4, os.cpu_count() or 1))))
+    jobs = max(1, int(jobs))
     if len(pending) > 16 and jobs > 1:
         global _PAR_BUILD
         _PAR_BUILD = {'src':src,'prefix':prefix,'label':label,'routes':routes,'pages':pages,'renderer':renderer,'sig':dict((cid,sv) for cid,meta,sv in pending)}
         import multiprocessing as mp
-        with mp.get_context('fork').Pool(processes=min(jobs,len(pending))) as pool:
-            for rr in pool.imap_unordered(_par_build_one, [cid for cid,meta,sv in pending], chunksize=4):
+        with mp.get_context('fork').Pool(processes=min(jobs,len(pending)), maxtasksperchild=200) as pool:
+            for rr in pool.imap_unordered(_par_build_one, [cid for cid,meta,sv in pending], chunksize=8):
                 results.append(rr)
+            pending_order = {cid: i for i, (cid, _meta, _sv) in enumerate(pending)}
+            results.sort(key=lambda rr: pending_order.get(rr['cid'], 0))
     else:
         for cid, meta, sv in pending:
             route_id = 'index' if cid == 'indexpage' else cid
@@ -215,8 +220,9 @@ def main():
     ap.add_argument('--label', default='MaterialX')
     ap.add_argument('--tracked-out', default=str(ROOT/'generated'/'api-tracked.json'))
     ap.add_argument('--manifest', default=str(ROOT/'generated'/'api-build-cache.pkl'))
+    ap.add_argument('--jobs', type=int, default=None)
     args = ap.parse_args()
-    print(json.dumps(build(args.api_json, args.prefix, args.label, args.tracked_out, args.manifest)))
+    print(json.dumps(build(args.api_json, args.prefix, args.label, args.tracked_out, args.manifest, jobs=args.jobs)))
 
 
 if __name__ == '__main__': main()

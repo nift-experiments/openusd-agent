@@ -9,5 +9,46 @@
     "incremental-mode": "hybrid",
     "minify-exts": [],
     "optional-content": true
+  },
+  "tasks": {
+    "stage-external-inputs": {
+      "command": "/data/venvs/usd/bin/python scripts/stage_task_inputs.py",
+      "cache": false,
+      "description": "Fingerprint external OpenUSD guide sources and API JSON into a project-local manifest."
+    },
+    "publish": {
+      "command": "/data/venvs/usd/bin/python scripts/publish.py --source-root /data/upstream/OpenUSD/docs --api-json /data/work/api/openusd-r5 --nift /root/nift425/nift",
+      "dependsOn": [
+        "stage-external-inputs"
+      ],
+      "inputs": [
+        "scripts/*.py",
+        "templates/**",
+        "public/assets/**",
+        "public/api/*.css",
+        "public/versions.json",
+        "verification/task-cache-schema.json",
+        ".task-inputs.json"
+      ],
+      "outputs": [
+        "public/**",
+        "generated/**"
+      ],
+      "cache": true,
+      "envInputs": [
+        "OPENUSD_API_JOBS"
+      ],
+      "toolchain": [
+        "/data/venvs/usd/bin/python --version"
+      ],
+      "resources": {
+        "cpu": 4,
+        "memoryMb": 2048
+      },
+      "description": "OpenUSD publication with external guide/API content hashed into the cache key.",
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    }
   }
 }
